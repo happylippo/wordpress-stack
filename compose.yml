@@ -113,6 +113,20 @@ services:
       timeout: 5s
       retries: 5
 
+  clamav:
+    image: ${CLAMAV_IMAGE:-clamav/clamav:latest}
+    container_name: ${CLAMAV_CONTAINER_NAME:-wordpress-clamav}
+    restart: unless-stopped
+    environment:
+      CLAMAV_NO_MILTERD: "true"
+      FRESHCLAM_CHECKS: ${CLAMAV_FRESHCLAM_CHECKS:-24}
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - wordpress_data:/scandir:ro
+      - clamav_data:/var/lib/clamav
+    networks:
+      - clamav_egress
+
 networks:
   backend:
     name: ${BACKEND_NETWORK_NAME:-wordpress-backend}
@@ -120,6 +134,8 @@ networks:
   proxy:
     name: ${TRAEFIK_DOCKER_NETWORK:-proxy}
     external: true
+  clamav_egress:
+    name: ${CLAMAV_NETWORK_NAME:-wordpress-clamav}
 
 volumes:
   wordpress_data:
@@ -128,3 +144,5 @@ volumes:
     name: ${MYSQL_VOLUME_NAME:-wordpress-mysql-data}
   redis_data:
     name: ${REDIS_VOLUME_NAME:-wordpress-redis-data}
+  clamav_data:
+    name: ${CLAMAV_VOLUME_NAME:-wordpress-clamav-data}

@@ -7,8 +7,10 @@ GitHub-fähiger WordPress-Stack mit WordPress (Apache/PHP 8.5), MySQL 8, Redis 8
 - `wordpress`: WordPress mit Apache und PHP 8.5
 - `mysql`: MySQL 8, nur im internen Backend-Netzwerk
 - `redis`: Redis 8 als Object Cache, nur im internen Backend-Netzwerk
+- `clamav`: ClamAV zur schreibgeschützten Virenprüfung des WordPress-Dateivolumes; Signaturen werden dauerhaft gespeichert und automatisch aktualisiert
 - `proxy`: vorhandenes externes Docker-Netzwerk für Traefik
 - `backend`: internes Docker-Netzwerk ohne externen Zugriff
+- `clamav_egress`: eigenes normales Netzwerk für ClamAV-Signaturupdates; ohne veröffentlichte Ports und ohne Verbindung zu WordPress-Netzwerken
 - Apache `mod_remoteip`: stellt hinter Cloudflare und Traefik die echte Besucher-IP wieder her
 
 ## Installation
@@ -64,6 +66,21 @@ Status und Logs:
 ```bash
 docker compose ps
 docker compose logs -f wordpress mysql redis
+```
+
+Die Dateien im WordPress-Volume sind für ClamAV schreibgeschützt eingebunden. Eine manuelle Prüfung startest du mit:
+
+```bash
+docker compose exec clamav clamscan --recursive /scandir
+```
+
+FreshClam sucht standardmäßig 24-mal täglich nach Signaturupdates; der mitgelieferte ClamAV-Dienst wird über die offizielle Benachrichtigungskonfiguration zum Neuladen aktualisierter Signaturen aufgefordert. Die Signaturdatenbank liegt im persistenten Volume `clamav_data`. Automatische regelmäßige Scans sind in dieser Änderung nicht eingerichtet.
+
+ClamAV-Status und Logs:
+
+```bash
+docker compose ps clamav
+docker compose logs -f clamav
 ```
 
 ## Traefik
