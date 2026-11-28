@@ -71,7 +71,7 @@ docker compose logs -f wordpress mysql redis
 Die Dateien im WordPress-Volume sind für ClamAV schreibgeschützt eingebunden. Eine manuelle Prüfung startest du mit:
 
 ```bash
-docker compose exec clamav clamdscan --multiscan /scandir
+docker compose exec clamav clamdscan /scandir
 ```
 
 FreshClam sucht standardmäßig 24-mal täglich nach Signaturupdates; der mitgelieferte ClamAV-Dienst wird über die offizielle Benachrichtigungskonfiguration zum Neuladen aktualisierter Signaturen aufgefordert. Die Signaturdatenbank liegt im persistenten Volume `clamav_data`. Automatische regelmäßige Scans sind in dieser Änderung nicht eingerichtet.
